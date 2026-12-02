@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>WORDSEED — every word hides a seed</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">WORD<span>SEED</span></div>
+    <div class="tagline">Every word hides a seed.</div>
+    <div class="hud">
+      <div class="hud-item"><span class="hud-label">SCORE</span><span class="hud-value" id="hud-score">0</span></div>
+      <div class="hud-item"><span class="hud-label">ROUND</span><span class="hud-value" id="hud-round">1 / 3</span></div>
+      <div class="hud-item"><span class="hud-label">BEST</span><span class="hud-value" id="hud-best">0</span></div>
+    </div>
+  </header>
+
+  <!-- How to play: the first thing a player sees, and the cover screenshot. -->
+  <section id="view-title" class="view">
+    <h1>WORD<span>SEED</span></h1>
+    <p class="subtitle">A word game with one twist: <strong>every word you play must hide the
+    seed word inside it — its letters, in order.</strong> Find the hidden seed, beat the clock,
+    and grow your score across three rounds.</p>
+    <div class="howto-grid">
+      <div class="howto-card">
+        <h2>How to play</h2>
+        <ol>
+          <li>Each round gives you a <strong>seed</strong> — a short word, shown in gold tiles.</li>
+          <li>Type a real word that <strong>hides the seed</strong>: the seed's letters must
+              appear inside your word, in order, with other letters between them.</li>
+          <li>Score <strong>10 points a letter</strong>, +25 for words of 8 letters or more.
+              Finish early for a time bonus.</li>
+          <li>Hit the round's <strong>word target</strong> to clear it. Three rounds, three seeds.</li>
+        </ol>
+        <div class="example">
+          <div class="example-label">The seed STAR hides inside STAIR:</div>
+          <div class="example-word"><span class="hit">S</span><span class="hit">T</span><span class="hit">A</span><span>I</span><span class="hit">R</span></div>
+          <div class="example-note">S&middot;T&middot;A&middot;R in order — STAIR scores 50 points.</div>
+        </div>
+      </div>
+      <div class="howto-card">
+        <h2>Controls &amp; scoring</h2>
+        <ul>
+          <li><strong>Type</strong> letters, <strong>Enter</strong> or the Submit button to play a word.</li>
+          <li><strong>H</strong> or the Hint button reveals a word that hides the seed — 3 per round.</li>
+          <li><strong>Finish round</strong> banks +2 points per second left on the clock.</li>
+          <li>Wrong guesses cost nothing but time: the game tells you exactly why — not in the
+              word list, already played, or which seed letter your word is missing.</li>
+        </ul>
+        <h2>Three rounds</h2>
+        <ul class="rounds-list">
+          <li><strong>Round 1 — STAR</strong> · 60 seconds · find 6 words</li>
+          <li><strong>Round 2 — PLANT</strong> · 75 seconds · find 6 words</li>
+          <li><strong>Round 3 — BRIGHT</strong> · 90 seconds · find 5 words</li>
+        </ul>
+      </div>
+    </div>
+    <button id="btn-start" class="big-button">▶&nbsp; Start playing</button>
+    <p class="foot">1,986 words in the book · runs offline in desktop Chrome · keyboard + mouse</p>
+  </section>
+
+  <!-- A round in progress. -->
+  <section id="view-play" class="view" hidden>
+    <div class="play-grid">
+      <div class="seed-panel panel">
+        <div class="panel-label">THIS ROUND'S SEED — HIDE IT IN EVERY WORD</div>
+        <div id="seed-tiles" class="seed-tiles"></div>
+        <div id="seed-progress" class="seed-progress"></div>
+        <div class="timer-row">
+          <div class="timer-bar"><div id="timer-fill"></div></div>
+          <span id="timer-text" class="timer-text">1:00</span>
+        </div>
+        <div id="target-text" class="target-text"></div>
+      </div>
+      <div class="guess-panel panel">
+        <label for="guess-input">Your word</label>
+        <div class="guess-row">
+          <input id="guess-input" type="text" autocomplete="off" autocapitalize="off"
+                 spellcheck="false" maxlength="16" placeholder="type a word…">
+          <button id="btn-submit" class="action-button">Submit ↵</button>
+        </div>
+        <div class="guess-actions">
+          <button id="btn-hint" class="ghost-button">💡 Hint (<span id="hints-left">3</span> left)</button>
+          <button id="btn-finish" class="ghost-button">Finish round</button>
+        </div>
+        <div id="live-match" class="live-match"></div>
+        <div id="hint-line" class="hint-line"></div>
+        <ul id="feedback-list" class="feedback"></ul>
+      </div>
+      <div class="found-panel panel">
+        <div class="panel-label">WORDS FOUND THIS ROUND</div>
+        <ul id="found-list" class="found-list"></ul>
+        <div class="round-score">Round score: <span id="round-score">0</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- A round's summary. -->
+  <section id="view-round" class="view overlay" hidden>
+    <div class="panel summary-panel">
+      <h2 id="round-title">Round complete!</h2>
+      <p id="round-summary" class="summary-line"></p>
+      <ul id="round-words" class="summary-words"></ul>
+      <p id="round-bonus" class="summary-line"></p>
+      <p class="summary-total">Round score: <span id="round-total">0</span> · Total: <span id="round-grand">0</span></p>
+      <button id="btn-next-round" class="big-button">Next round →</button>
+    </div>
+  </section>
+
+  <!-- The end of the game. -->
+  <section id="view-over" class="view overlay" hidden>
+    <div class="panel summary-panel">
+      <h2>Game over — the seeds are spent</h2>
+      <p id="over-summary" class="summary-line"></p>
+      <ul id="over-rounds" class="summary-words"></ul>
+      <p id="over-best-word" class="summary-line"></p>
+      <p id="over-best" class="summary-line"></p>
+      <button id="btn-again" class="big-button">↻&nbsp; Play again</button>
+    </div>
+  </section>
+</div>
+<p id="status" class="sr-only" role="status" aria-live="polite"></p>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
